@@ -2,6 +2,7 @@
 using RealEstateApp.Services;
 using RealEstateApp.Views;
 using System.Windows.Input;
+using System.Diagnostics;
 
 namespace RealEstateApp.ViewModels;
 
@@ -17,6 +18,13 @@ public class PropertyDetailPageViewModel : BaseViewModel
     Property property;
     public Property Property { get => property; set { SetProperty(ref property, value); } }
 
+    bool _isReading;
+
+    public bool IsReading
+    {
+        get => _isReading;
+        set => SetProperty(ref _isReading, value);
+    }
 
     Agent agent;
     public Agent Agent { get => agent; set { SetProperty(ref agent, value); } }
@@ -28,12 +36,12 @@ public class PropertyDetailPageViewModel : BaseViewModel
         set
         {
             SetProperty(ref propertyListItem, value);
-           
+
             Property = propertyListItem.Property;
             Agent = service.GetAgents().FirstOrDefault(x => x.Id == Property.AgentId);
         }
     }
-    
+
     private Command editPropertyCommand;
     public ICommand EditPropertyCommand => editPropertyCommand ??= new Command(async () => await GotoEditProperty(property));
     async Task GotoEditProperty(Property property)
@@ -43,4 +51,54 @@ public class PropertyDetailPageViewModel : BaseViewModel
             {"MyProperty", property }
         });
     }
+
+    private CancellationTokenSource _ttsCts;
+        
+        private Command readDescriptionCommand;
+    public ICommand ReadDescriptionCommand => readDescriptionCommand ??= new Command(async () => await ReadDescription());
+
+    private Command stopReadingCommand;
+    public ICommand StopReadingCommand => stopReadingCommand ??= new Command(StopReading);
+
+
+    async private Task ReadDescription()
+    {
+        IsReading = true;
+        _ttsCts = new CancellationTokenSource();
+        try
+        {
+            var locales = await TextToSpeech.Default.GetLocalesAsync();
+            var selectedLocale = locales.FirstOrDefault(locale =>
+                !string.IsNullOrEmpty(locale.Language) &&
+                locale.Language.StartsWith("en", StringComparison.OrdinalIgnoreCase))
+                ?? locales.FirstOrDefault();
+
+            var options = new SpeechOptions
+            {
+                Volume = 1.0f,
+                Pitch = 1.0f,
+                Locale = selectedLocale
+            };
+
+            await TextToSpeech.Default.SpeakAsync(Property.Description, options, _ttsCts.Token);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Unable to read description: {ex.Message}");
+            await Shell.Current.DisplayAlert("Error!", ex.Message, "OK");
+        }
+        finally
+        {
+            IsReading = false;
+            _ttsCts?.Dispose();
+            _ttsCts = null;
+        }
+    }
+
+    private void StopReading()
+    {
+        _ttsCts?.Cancel();
+        _isReading = false;
+    }
+
 }
