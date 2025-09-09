@@ -46,7 +46,7 @@
                             </FormattedString>
                         </Label.FormattedText>
                     </Label>
-                    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*">
+                    <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="*">
                         <Label
                             Text="{Binding Property.Latitude}"
                             TextColor="Black"
@@ -63,6 +63,15 @@
                             FontFamily="FA-solid"
                             FontSize="Medium"
                             Text="{x:Static fa:IconFont.Thumbtack}"
+                            TextColor="White"
+                            VerticalOptions="Center" />
+                        <Button
+                            Grid.Column="3"
+                            BackgroundColor="MediumPurple"
+                            Command="{Binding GetAddressLocationCommand}"
+                            FontFamily="FA-solid"
+                            FontSize="Medium"
+                            Text="{x:Static fa:IconFont.Home}"
                             TextColor="White"
                             VerticalOptions="Center" />
                     </Grid>

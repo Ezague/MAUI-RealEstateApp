@@ -96,7 +96,7 @@ public class AddEditPropertyPageViewModel : BaseViewModel
 
     private Command cancelSaveCommand;
     public ICommand CancelSaveCommand => cancelSaveCommand ??= new Command(async () => await Shell.Current.GoToAsync(".."));
-    
+
 
     private Command getLocationCommand;
     public ICommand GetLocationCommand => getLocationCommand ??= new Command(async () => await GetCurrentLocation());
@@ -120,13 +120,18 @@ public class AddEditPropertyPageViewModel : BaseViewModel
 
             if (location != null)
             {
+                IEnumerable<Placemark> placemarks = await Geocoding.Default.GetPlacemarksAsync(location.Latitude, location.Longitude);
+                Placemark placemark = placemarks?.FirstOrDefault();
+
+                Property.Address = $"{placemark.Thoroughfare} {placemark.SubThoroughfare}, {placemark.Locality} {placemark.PostalCode} {placemark.CountryName}";
+
                 Property.Latitude = location.Latitude;
                 Property.Longitude = location.Longitude;
                 OnPropertyChanged(nameof(Property));
             }
 
         }
-        
+
         catch (FeatureNotSupportedException fnsEx)
         {
             // Handle not supported on device exception
@@ -146,6 +151,64 @@ public class AddEditPropertyPageViewModel : BaseViewModel
         finally
         {
             _isCheckingLocation = false;
+        }
+    }
+    
+    private Command getAddressLocationCommand;
+    public ICommand GetAddressLocationCommand => getAddressLocationCommand ??= new Command(async () => await GetAddressLocation());
+    private async Task GetAddressLocation()
+    {
+        if (_isCheckingLocation)
+        {
+            await Shell.Current.DisplayAlert(
+                "Location Lookup In Progress",
+                "We are already checking the address. Please wait a moment and try again.",
+                "OK");
+            return;
+        }
+
+        try
+        {
+            _isCheckingLocation = true;
+            StatusMessage = "Looking up address location...";
+            StatusColor = Colors.Yellow;
+
+            if (string.IsNullOrWhiteSpace(Property?.Address))
+            {
+                await Shell.Current.DisplayAlert(
+                    "Address Required",
+                    "Please enter a valid address before searching for its location.",
+                    "OK");
+                return;
+            }
+
+            var locations = await Geocoding.Default.GetLocationsAsync(Property.Address);
+            var location = locations?.FirstOrDefault();
+
+            if (location == null)
+            {
+                await Shell.Current.DisplayAlert(
+                    "Address Not Found",
+                    "We couldn't find a location for the address you entered. Please check the address and try again.",
+                    "OK");
+                return;
+            }
+
+            Property.Latitude = location.Latitude;
+            Property.Longitude = location.Longitude;
+            OnPropertyChanged(nameof(Property));
+        }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlert(
+                "Location Lookup Failed",
+                "Something went wrong while searching for the address. Please review your input and try again.",
+                "OK");
+        }
+        finally
+        {
+            _isCheckingLocation = false;
+            StatusMessage = string.Empty;
         }
     }
 
