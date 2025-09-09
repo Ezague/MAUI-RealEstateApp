@@ -15,6 +15,9 @@ public class AddEditPropertyPageViewModel : BaseViewModel
     {
         this.service = service;
         Agents = new ObservableCollection<Agent>(service.GetAgents());
+
+    Battery.Default.BatteryInfoChanged += OnBatteryInfoChanged;
+    Battery.Default.EnergySaverStatusChanged += OnEnergySaverStatusChanged;
     }
 
     public string Mode { get; set; }
@@ -76,7 +79,18 @@ public class AddEditPropertyPageViewModel : BaseViewModel
         {
             StatusMessage = "Please fill in all required fields";
             StatusColor = Colors.Red;
-            Vibration.Default.Vibrate(TimeSpan.FromSeconds(5));
+            try
+            {
+                Vibration.Default.Vibrate(TimeSpan.FromSeconds(5));
+            }
+            catch (FeatureNotSupportedException)
+            {
+                await Shell.Current.DisplayAlert("Vibration Not Supported", "Vibration is not available on this device or simulator.", "OK");
+            }
+            catch (Exception)
+            {
+                await Shell.Current.DisplayAlert("Vibration Error", "An error occurred while trying to vibrate the device.", "OK");
+            }
         }
         else
         {
@@ -138,19 +152,19 @@ public class AddEditPropertyPageViewModel : BaseViewModel
 
         }
 
-        catch (FeatureNotSupportedException fnsEx)
+        catch (FeatureNotSupportedException)
         {
             // Handle not supported on device exception
         }
-        catch (FeatureNotEnabledException fneEx)
+        catch (FeatureNotEnabledException)
         {
             // Handle not enabled on device exception
         }
-        catch (PermissionException pEx)
+        catch (PermissionException)
         {
             // Handle permission exception
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             // Unable to get location
         }
@@ -159,7 +173,7 @@ public class AddEditPropertyPageViewModel : BaseViewModel
             _isCheckingLocation = false;
         }
     }
-    
+
     private Command getAddressLocationCommand;
     public ICommand GetAddressLocationCommand => getAddressLocationCommand ??= new Command(async () => await GetAddressLocation());
     private async Task GetAddressLocation()
@@ -218,5 +232,71 @@ public class AddEditPropertyPageViewModel : BaseViewModel
         }
     }
 
+    // Battery event handler: updates status based on charge and charging state
+    private void OnBatteryInfoChanged(object sender, BatteryInfoChangedEventArgs e)
+    {
+        switch (e.State)
+        {
+            case BatteryState.Charging:
+                StatusMessage = "Battery is charging.";
+                StatusColor = Colors.Yellow;
+                break;
+            default:
+                if (e.ChargeLevel < 0.2)
+                {
+                    StatusMessage = "Battery low, please connect to a power source.";
+                    StatusColor = Colors.Red;
+                }
+                break;
+        }
+    }
+
+    // Battery event handler: updates status if energy saver is enabled
+    private void OnEnergySaverStatusChanged(object sender, EnergySaverStatusChangedEventArgs e)
+    {
+        if (e.EnergySaverStatus == EnergySaverStatus.On)
+        {
+            StatusMessage = "Energy saver is on, some features may be limited.";
+            StatusColor = Colors.Green;
+        }
+    }
+
+    private Command _toggleLightsCommand;
+    public ICommand ToggleLightsCommand => _toggleLightsCommand ??= new Command(async () => await ToggleLightsAsync());
+
+    private bool _lightsOn = false;
+
+    // Toggles the device flashlight on or off
+    private async Task ToggleLightsAsync()
+    {
+        try
+        {
+            if (_lightsOn)
+            {
+                await Flashlight.Default.TurnOffAsync();
+                StatusMessage = "Flashlight turned off.";
+                StatusColor = Colors.Gray;
+            }
+            else
+            {
+                await Flashlight.Default.TurnOnAsync();
+                StatusMessage = "Flashlight turned on.";
+                StatusColor = Colors.Yellow;
+            }
+            _lightsOn = !_lightsOn;
+        }
+        catch (FeatureNotSupportedException)
+        {
+            await Shell.Current.DisplayAlert("Flashlight Not Supported", "Flashlight is not available on this device or simulator.", "OK");
+        }
+        catch (PermissionException)
+        {
+            await Shell.Current.DisplayAlert("Permission Denied", "Flashlight permission was denied.", "OK");
+        }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlert("Flashlight Error", "An error occurred while toggling the flashlight.", "OK");
+        }
+    }
 
 }
