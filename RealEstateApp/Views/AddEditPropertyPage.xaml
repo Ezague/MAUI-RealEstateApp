@@ -24,7 +24,7 @@
             <ScrollView VerticalOptions="FillAndExpand">
                 <StackLayout Padding="15" Spacing="20">
 
-                    <Label FontSize="Medium">
+                    <Label FontSize="Medium" TextColor="Black">
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span FontFamily="FA-solid" Text="{x:Static fa:IconFont.Home}" />
@@ -33,9 +33,43 @@
                             </FormattedString>
                         </Label.FormattedText>
                     </Label>
-                    <Entry FontSize="Medium" Text="{Binding Property.Address}" />
-
-                    <Label FontFamily="FA-solid" FontSize="Medium">
+                    <Entry
+                        FontSize="Medium"
+                        Text="{Binding Property.Address}"
+                        TextColor="Black" />
+                    <Label FontSize="Medium" TextColor="Black">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span FontFamily="FA-solid" Text="{x:Static fa:IconFont.LocationArrow}" />
+                                <Span Text=" " />
+                                <Span Text="Location*" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*">
+                        <Label
+                            Text="{Binding Property.Latitude}"
+                            TextColor="Black"
+                            VerticalOptions="Center" />
+                        <Label
+                            Grid.Column="1"
+                            Text="{Binding Property.Longitude}"
+                            TextColor="Black"
+                            VerticalOptions="Center" />
+                        <Button
+                            Grid.Column="2"
+                            BackgroundColor="MediumPurple"
+                            Command="{Binding GetLocationCommand}"
+                            FontFamily="FA-solid"
+                            FontSize="Medium"
+                            Text="{x:Static fa:IconFont.Thumbtack}"
+                            TextColor="White"
+                            VerticalOptions="Center" />
+                    </Grid>
+                    <Label
+                        FontFamily="FA-solid"
+                        FontSize="Medium"
+                        TextColor="Black">
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span FontFamily="FA-solid" Text="{Static fa:IconFont.Tag}" />
@@ -44,9 +78,12 @@
                             </FormattedString>
                         </Label.FormattedText>
                     </Label>
-                    <Entry FontSize="Medium" Text="{Binding Property.Price, Converter={converters:NullableIntConverter}}" />
+                    <Entry
+                        FontSize="Medium"
+                        Text="{Binding Property.Price, Converter={converters:NullableIntConverter}}"
+                        TextColor="Black" />
 
-                    <Label FontSize="Medium">
+                    <Label FontSize="Medium" TextColor="Black">
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span FontFamily="FA-solid" Text="{Static fa:IconFont.Bed}" />
@@ -61,7 +98,7 @@
                         ReturnType="Next"
                         Text="{Binding Property.Beds, Converter={converters:NullableIntConverter}}" />
 
-                    <Label FontSize="Medium">
+                    <Label FontSize="Medium" TextColor="Black">
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span FontFamily="FA-solid" Text="{Static fa:IconFont.Bath}" />
@@ -76,7 +113,7 @@
                         ReturnType="Next"
                         Text="{Binding Property.Baths, Converter={converters:NullableIntConverter}}" />
 
-                    <Label FontSize="Medium">
+                    <Label FontSize="Medium" TextColor="Black">
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span FontFamily="FA-solid" Text="{Static fa:IconFont.Parking}" />
@@ -91,7 +128,7 @@
                         ReturnType="Next"
                         Text="{Binding Property.Parking, Converter={converters:NullableIntConverter}}" />
 
-                    <Label FontSize="Medium">
+                    <Label FontSize="Medium" TextColor="Black">
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span FontFamily="FA-solid" Text="{Static fa:IconFont.Square}" />
@@ -106,9 +143,10 @@
                         FontSize="Medium"
                         Keyboard="Numeric"
                         ReturnType="Next"
-                        Text="{Binding Property.LandSize, Converter={converters:NullableIntConverter}}" />
+                        Text="{Binding Property.LandSize, Converter={converters:NullableIntConverter}}"
+                        TextColor="Black" />
 
-                    <Label FontSize="Medium">
+                    <Label FontSize="Medium" TextColor="Black">
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span FontFamily="FA-solid" Text="{Static fa:IconFont.FileAlt}" />
@@ -126,7 +164,7 @@
                         Keyboard="Text"
                         Text="{Binding Property.Description}" />
 
-                    <Label FontSize="Medium">
+                    <Label FontSize="Medium" TextColor="Black">
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span FontFamily="FA-solid" Text="{Static fa:IconFont.UserTie}" />
