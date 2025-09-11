@@ -64,7 +64,7 @@ public class PropertyListPageViewModel : BaseViewModel
 
                 if (_lastKnownLocation != null)
                 {
-                    Location addressLocation = new(property.Latitude ?? 0, property.Longitude ?? 0);
+                    Location addressLocation = new(property.Latitude.GetValueOrDefault(0), property.Longitude.GetValueOrDefault(0));
                     distance = Location.CalculateDistance(addressLocation, _lastKnownLocation, DistanceUnits.Kilometers);
                 }
 

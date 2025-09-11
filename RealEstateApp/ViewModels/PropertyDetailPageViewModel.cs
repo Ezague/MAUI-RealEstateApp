@@ -53,8 +53,8 @@ public class PropertyDetailPageViewModel : BaseViewModel
     }
 
     private CancellationTokenSource _ttsCts;
-        
-        private Command readDescriptionCommand;
+
+    private Command readDescriptionCommand;
     public ICommand ReadDescriptionCommand => readDescriptionCommand ??= new Command(async () => await ReadDescription());
 
     private Command stopReadingCommand;
@@ -99,6 +99,45 @@ public class PropertyDetailPageViewModel : BaseViewModel
     {
         _ttsCts?.Cancel();
         _isReading = false;
+    }
+
+    public ICommand OpenMapCommand => new Command(async () => await OnOpenMap());
+    public ICommand NavigateMapCommand => new Command(async () => await OnNavigateMap());
+
+    private async Task OnOpenMap()
+    {
+    if (Property == null || Property.Latitude == 0 || Property.Longitude == 0) return;
+
+        try
+        {
+            var location = new Location(Property.Latitude.GetValueOrDefault(0), Property.Longitude.GetValueOrDefault(0));
+            var options = new MapLaunchOptions { Name = Property.Address };
+            await Map.OpenAsync(location, options);
+        }
+        catch (Exception ex)
+        {
+            await Shell.Current.DisplayAlert("Error", $"Cannot open map: {ex.Message}", "OK");
+        }
+    }
+    
+    private async Task OnNavigateMap()
+    {
+    if (Property == null || Property.Latitude == 0 || Property.Longitude == 0) return;
+
+        try
+        {
+            var location = new Location(Property.Latitude.GetValueOrDefault(0), Property.Longitude.GetValueOrDefault(0));
+            var options = new MapLaunchOptions
+            {
+                Name = Property.Address,
+                NavigationMode = NavigationMode.Driving
+            };
+            await Map.OpenAsync(location, options);
+        }
+        catch (Exception ex)
+        {
+            await Shell.Current.DisplayAlert("Error", $"Cannot open navigation: {ex.Message}", "OK");
+        }
     }
 
 }
